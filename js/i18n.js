@@ -1,14 +1,14 @@
-/* iТақта: бүкіл платформаның тілін ауыстыру (kk, lat, ru, en).
+/* iТақта: бүкіл платформаның тілін ауыстыру (kk, lat, ru, en, tr).
    Интерфейс жолдары сөздік бойынша аударылады; мұғалім жазған мәтінге тиіспейді. */
 (function(){
  var lang='kk';try{var v=JSON.parse(localStorage.getItem('takta-v1')||'{}');lang=(v&&v.pref&&v.pref.lang)||'kk'}catch(e){}
- if(['kk','lat','ru','en'].indexOf(lang)<0)lang='kk';
+ if(['kk','lat','ru','en','tr'].indexOf(lang)<0)lang='kk';
  window.ITK_LANG=lang;
- var D=window.ITK_DICT||{},X=window.ITK_DICT_X||{};
+ var D=window.ITK_DICT||{},X=window.ITK_DICT_X||{},TR=window.ITK_DICT_TR||{};
  var LATM={'а':'a','ә':'ä','б':'b','в':'v','г':'g','ғ':'ğ','д':'d','е':'e','ё':'io','ж':'j','з':'z','и':'i','й':'i','к':'k','қ':'q','л':'l','м':'m','н':'n','ң':'ñ','о':'o','ө':'ö','п':'p','р':'r','с':'s','т':'t','у':'u','ұ':'ū','ү':'ü','ф':'f','х':'h','һ':'h','ц':'ts','ч':'ch','ш':'ş','щ':'şş','ъ':'','ы':'y','і':'ı','ь':'','э':'e','ю':'iu','я':'ia'};
  function lat(t){return String(t).replace(/[Ѐ-ӿ]/g,function(c){var l=c.toLowerCase(),m=LATM[l];if(m===undefined)return c;if(c===l)return m;if(c==='І')return 'I';return m.charAt(0).toUpperCase()+m.slice(1)})}
  var IDX=lang==='ru'?0:1;
- function look(s){if(lang==='lat')return lat(s);var e=X[s]||D[s];if(!e)return null;return e[IDX]==null?null:e[IDX]}
+ function look(s){if(lang==='lat')return lat(s);var e=X[s]||D[s];if(!e)return null;if(lang==='tr'){var en=e[1];return en==null?null:(TR[en]!=null?TR[en]:en)}return e[IDX]==null?null:e[IDX]}
  /* Код ішінен шақыру үшін: t('Мәтін') */
  window.itkT=function(s){if(lang==='kk')return s;var r=look(s);return r==null?s:r};
  window.itkLat=lat;
