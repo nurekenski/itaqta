@@ -1,27 +1,30 @@
-/* iТақта: бүкіл платформаның тілін ауыстыру (kk, lat, ru, en, tr).
+/* iТақта: бүкіл платформаның тілін ауыстыру (kk, ru, en, tr).
    Интерфейс жолдары сөздік бойынша аударылады; мұғалім жазған мәтінге тиіспейді. */
 (function(){
  var lang='kk';try{var v=JSON.parse(localStorage.getItem('takta-v1')||'{}');lang=(v&&v.pref&&v.pref.lang)||'kk'}catch(e){}
- if(['kk','lat','ru','en','tr'].indexOf(lang)<0)lang='kk';
+ if(['kk','ru','en','tr'].indexOf(lang)<0)lang='kk';
  window.ITK_LANG=lang;
  var D=window.ITK_DICT||{},X=window.ITK_DICT_X||{},TR=window.ITK_DICT_TR||{};
- var LATM={'а':'a','ә':'ä','б':'b','в':'v','г':'g','ғ':'ğ','д':'d','е':'e','ё':'io','ж':'j','з':'z','и':'i','й':'i','к':'k','қ':'q','л':'l','м':'m','н':'n','ң':'ñ','о':'o','ө':'ö','п':'p','р':'r','с':'s','т':'t','у':'u','ұ':'ū','ү':'ü','ф':'f','х':'h','һ':'h','ц':'ts','ч':'ch','ш':'ş','щ':'şş','ъ':'','ы':'y','і':'ı','ь':'','э':'e','ю':'iu','я':'ia'};
- function lat(t){return String(t).replace(/[Ѐ-ӿ]/g,function(c){var l=c.toLowerCase(),m=LATM[l];if(m===undefined)return c;if(c===l)return m;if(c==='І')return 'I';return m.charAt(0).toUpperCase()+m.slice(1)})}
  var IDX=lang==='ru'?0:1;
- function look(s){if(lang==='lat')return lat(s);var e=X[s]||D[s];if(!e)return null;if(lang==='tr'){var en=e[1];return en==null?null:(TR[en]!=null?TR[en]:en)}return e[IDX]==null?null:e[IDX]}
+ function look(s){var e=X[s]||D[s];if(!e)return null;if(lang==='tr'){var en=e[1];return en==null?null:(TR[en]!=null?TR[en]:en)}return e[IDX]==null?null:e[IDX]}
  /* Код ішінен шақыру үшін: t('Мәтін') */
  window.itkT=function(s){if(lang==='kk')return s;var r=look(s);return r==null?s:r};
- window.itkLat=lat;
  if(lang==='kk')return;
  if(location.hash.indexOf('#v=')===0)return;
- document.documentElement.lang=lang==='lat'?'kk-Latn':lang;
+ document.documentElement.lang=lang;
  var CY=/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/,
   L='А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі',
   RUN=new RegExp('['+L+'][-'+L+'0-9 ,.:;!?()«»"—–/…%№+·]*['+L+'!?.:)»…]|['+L+']','g');
+ /* Саны бар тіркестер: «4 экран дайын», «0 дауыс» — санға қарай жалғау таңдалады. */
+ var PL={'экран дайын':[['экран готов','экрана готово','экранов готово'],['screen ready','screens ready']],'экран':[['экран','экрана','экранов'],['screen','screens']],'дауыс':[['голос','голоса','голосов'],['vote','votes']],'топ':[['группа','группы','групп'],['group','groups']],'сұрақ':[['вопрос','вопроса','вопросов'],['question','questions']],'жол':[['строка','строки','строк'],['line','lines']],'есім':[['имя','имени','имён'],['name','names']],'қалды':[['остался','осталось','осталось'],['left','left']],'құрал':[['инструмент','инструмента','инструментов'],['tool','tools']],'үлгі':[['шаблон','шаблона','шаблонов'],['template','templates']],'жауап':[['ответ','ответа','ответов'],['answer','answers']],'адам':[['чел.','чел.','чел.'],['person','people']]},
+  PLR=new RegExp('(\\d+)( )('+Object.keys(PL).join('|')+')(?!['+L+'])','g');
+ function plural(t){return t.replace(PLR,function(m,n,sp,w){n=+n;var f=PL[w][IDX];if(lang==='tr'){var q=look(w);return q==null?m:n+sp+q}if(lang==='en')return n+sp+f[n===1?0:1];var a=n%10,b=n%100;return n+sp+f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]})}
  function trText(t){
   if(!CY.test(t))return t;
   var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2],r=look(core);
   if(r!=null)return m[1]+r+m[3];
+  t=t.replace(/«([^»]+)»/g,function(x,q){var y=look(q);return y==null?x:'«'+y+'»'});
+  t=plural(t);if(!CY.test(t))return t;
   if(t.indexOf('iТақта')>=0)return t.split('iТақта').map(trText).join('iТақта');
   return t.replace(RUN,function(x){
    var y=look(x);if(y!=null)return y;
@@ -29,7 +32,7 @@
    return x.split(/(\s*[,—–·:;()«»]\s*)/).map(function(p){var q=look(p.trim());return q==null?p:p.replace(p.trim(),q)}).join('');
   })}
  var SKIP='.hlogo,.hlogo *,.ii,.abh b,[contenteditable],[contenteditable] *,textarea,script,style,[data-notr],[data-notr] *,.wtxt,.wtxt *';
- var mine=new WeakMap(),ATTR=['placeholder','title','aria-label','alt'];
+ var mine=new WeakMap(),ATTR=['placeholder','title','aria-label','alt','data-tip'];
  function doText(n){var p=n.parentNode;if(!p||p.nodeType!==1)return;if(p.closest&&p.closest(SKIP))return;var v=n.nodeValue;if(!v||mine.get(n)===v||!CY.test(v))return;var r=trText(v);if(r!==v){n.nodeValue=r}mine.set(n,n.nodeValue)}
  var ASKIP='.hlogo,.hlogo *,script,style';
  function doAttrs(el){if(el.closest&&el.closest(ASKIP))return;for(var i=0;i<ATTR.length;i++){var a=el.getAttribute(ATTR[i]);if(a&&CY.test(a)){var r=trText(a);if(r!==a)el.setAttribute(ATTR[i],r)}}}
