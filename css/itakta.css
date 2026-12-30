@@ -545,3 +545,5 @@ body.uimin .hint{bottom:100px}
 .plan li.no{color:#8a5a5a}.plan li.no svg{color:#e5484d;stroke:#e5484d}
 .hfree{margin:0 0 18px}
 .pper{flex-wrap:wrap}
+/* Телефон экраны: хабарлама мен құрал тақырыбындағы жазулар қысылмасын */
+@media(max-width:600px){.toast{width:max-content}.toast button{flex:none}.w .cfgb{font-size:0;gap:0;padding:0 8px}}
