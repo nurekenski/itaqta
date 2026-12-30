@@ -27,4 +27,4 @@ function form(){if(!P||!P.t){shell('<div class="card"><h1>'+T('Сілтеме қ
  var sm=P.k==='smile'||P.y==='smile',yn=P.y==='tf';
  shell('<div class="card"><h1>'+esc(P.q||T('Сауалнама'))+'</h1><div class="ops'+(sm?' f3':'')+'">'+P.o.map(function(o,i){var on=prev&&prev.i===i;return '<button class="op'+(on?' on':'')+'" data-i="'+i+'">'+(sm?face(Math.min(2,i)):yn?'<span class="l" style="background:'+(i?'#e5484d':'#22a06b')+'">'+(i?'✕':'✓')+'</span>':'<span class="l">'+LET[i]+'</span>')+'<span>'+esc(o)+'</span></button>'}).join('')+'</div><p class="err"></p></div>');
  [].forEach.call(document.querySelectorAll('.op'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('.op'),function(x){x.classList.toggle('on',x===b)});send({v:vid,i:+b.dataset.i})}})}
-function boot(){if(prev)thanks();else form()}if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot)})();
+function boot(){if(prev)thanks();else form();document.documentElement.classList.add('rdy')}if(document.body)boot();else document.addEventListener('DOMContentLoaded',boot)})();

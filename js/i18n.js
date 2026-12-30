@@ -11,6 +11,7 @@
  function pat(s){for(var i=0;i<PAT.length;i++){var m=PAT[i][0].exec(s);if(m)return PAT[i][1](m,lk,function(x){return trText(x)})[IDX]}return null}
  /* Код ішінен шақыру үшін: t('Мәтін') */
  window.itkT=function(s){if(lang==='kk')return s;var r=look(s);if(r==null)r=pat(s);return r==null?s:r};
+ var RD=document.documentElement.classList,VP=location.hash.indexOf('#v=')===0;if(lang==='kk'&&!VP)RD.add('rdy');
  if(lang==='kk')return;
  if(location.hash.indexOf('#v=')===0)return;
  document.documentElement.lang=lang;
@@ -42,7 +43,7 @@
  function walk(root){if(root.nodeType===3){doText(root);return}if(root.nodeType!==1)return;if(root.matches&&root.matches('script,style'))return;doAttrs(root);
   var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){if(n.nodeType===3)doText(n);else doAttrs(n)}}
  function title(){var t=document.title;if(CY.test(t)){var r=trText(t);if(r!==t)document.title=r}}
- function start(){walk(document.body);title();
+ function start(){walk(document.body);title();RD.add('rdy');
   new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
    if(m.type==='childList'){for(var j=0;j<m.addedNodes.length;j++)walk(m.addedNodes[j])}
    else if(m.type==='characterData')doText(m.target);
