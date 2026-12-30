@@ -4,11 +4,13 @@
  var lang='kk';try{var v=JSON.parse(localStorage.getItem('takta-v1')||'{}');lang=(v&&v.pref&&v.pref.lang)||'kk'}catch(e){}
  if(['kk','ru','en','tr'].indexOf(lang)<0)lang='kk';
  window.ITK_LANG=lang;
- var D=window.ITK_DICT||{},X=window.ITK_DICT_X||{},TR=window.ITK_DICT_TR||{};
- var IDX=lang==='ru'?0:1;
- function look(s){var e=X[s]||D[s];if(!e)return null;if(lang==='tr'){var en=e[1];return en==null?null:(TR[en]!=null?TR[en]:en)}return e[IDX]==null?null:e[IDX]}
+ var D=window.ITK_DICT||{},PAT=window.ITK_PAT||[];
+ var IDX=lang==='ru'?0:lang==='tr'?2:1;
+ function look(s){var e=Object.prototype.hasOwnProperty.call(D,s)?D[s]:null;return !e||e[IDX]==null?null:e[IDX]}
+ function lk(s){var r=look(s);return r==null?s:r}
+ function pat(s){for(var i=0;i<PAT.length;i++){var m=PAT[i][0].exec(s);if(m)return PAT[i][1](m,lk,function(x){return trText(x)})[IDX]}return null}
  /* Код ішінен шақыру үшін: t('Мәтін') */
- window.itkT=function(s){if(lang==='kk')return s;var r=look(s);return r==null?s:r};
+ window.itkT=function(s){if(lang==='kk')return s;var r=look(s);if(r==null)r=pat(s);return r==null?s:r};
  if(lang==='kk')return;
  if(location.hash.indexOf('#v=')===0)return;
  document.documentElement.lang=lang;
@@ -16,16 +18,17 @@
   L='А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі',
   RUN=new RegExp('['+L+'][-'+L+'0-9 ,.:;!?()«»"—–/…%№+·]*['+L+'!?.:)»…]|['+L+']','g');
  /* Саны бар тіркестер: «4 экран дайын», «0 дауыс» — санға қарай жалғау таңдалады. */
- var PL={'экран дайын':[['экран готов','экрана готово','экранов готово'],['screen ready','screens ready']],'экран':[['экран','экрана','экранов'],['screen','screens']],'дауыс':[['голос','голоса','голосов'],['vote','votes']],'топ':[['группа','группы','групп'],['group','groups']],'сұрақ':[['вопрос','вопроса','вопросов'],['question','questions']],'жол':[['строка','строки','строк'],['line','lines']],'есім':[['имя','имени','имён'],['name','names']],'қалды':[['остался','осталось','осталось'],['left','left']],'құрал':[['инструмент','инструмента','инструментов'],['tool','tools']],'үлгі':[['шаблон','шаблона','шаблонов'],['template','templates']],'жауап':[['ответ','ответа','ответов'],['answer','answers']],'адам':[['чел.','чел.','чел.'],['person','people']]},
+ var PL={'экран дайын':[['экран готов','экрана готово','экранов готово'],['screen ready','screens ready']],'экран':[['экран','экрана','экранов'],['screen','screens']],'дауыс':[['голос','голоса','голосов'],['vote','votes']],'топ':[['группа','группы','групп'],['group','groups']],'сұрақ':[['вопрос','вопроса','вопросов'],['question','questions']],'жол':[['строка','строки','строк'],['line','lines']],'есім':[['имя','имени','имён'],['name','names']],'қалды':[['остался','осталось','осталось'],['left','left']],'тақта':[['доска','доски','досок'],['board','boards']],'слайд':[['слайд','слайда','слайдов'],['slide','slides']],'құрал':[['инструмент','инструмента','инструментов'],['tool','tools']],'үлгі':[['шаблон','шаблона','шаблонов'],['template','templates']],'жауап':[['ответ','ответа','ответов'],['answer','answers']],'адам':[['чел.','чел.','чел.'],['person','people']]},
+  PT={'экран дайын':'ekran hazır','экран':'ekran','дауыс':'oy','топ':'grup','сұрақ':'soru','жол':'satır','тақта':'tahta','слайд':'slayt','есім':'isim','қалды':'kaldı','құрал':'araç','үлгі':'şablon','жауап':'cevap','адам':'kişi'},
   PLR=new RegExp('(\\d+)( )('+Object.keys(PL).join('|')+')(?!['+L+'])','g');
- function plural(t){return t.replace(PLR,function(m,n,sp,w){n=+n;var f=PL[w][IDX];if(lang==='tr'){var q=look(w);return q==null?m:n+sp+q}if(lang==='en')return n+sp+f[n===1?0:1];var a=n%10,b=n%100;return n+sp+f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]})}
+ function plural(t){return t.replace(PLR,function(m,n,sp,w){n=+n;var f=PL[w][IDX];if(lang==='tr')return n+sp+(look(w)||PT[w]||w);if(lang==='en')return n+sp+f[n===1?0:1];var a=n%10,b=n%100;return n+sp+f[a===1&&b!==11?0:a>=2&&a<=4&&(b<12||b>14)?1:2]})}
  function trText(t){
   if(!CY.test(t))return t;
-  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2],r=look(core);
+  var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2],r=look(core);if(r==null)r=pat(core);
   if(r!=null)return m[1]+r+m[3];
   t=t.replace(/«([^»]+)»/g,function(x,q){var y=look(q);return y==null?x:'«'+y+'»'});
   t=plural(t);if(!CY.test(t))return t;
-  if(t.indexOf('iТақта')>=0)return t.split('iТақта').map(trText).join('iТақта');
+  if(t.indexOf('iТақта')>=0)return t.split('iТақта').map(trText).join('iTakta');
   return t.replace(RUN,function(x){
    var y=look(x);if(y!=null)return y;
    var x2=x.replace(/[.:;,!?)»…]+$/,''),tail=x.slice(x2.length);y=look(x2);if(y!=null)return y+tail;
