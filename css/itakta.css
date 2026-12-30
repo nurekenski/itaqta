@@ -547,3 +547,5 @@ body.uimin .hint{bottom:100px}
 .pper{flex-wrap:wrap}
 /* Телефон экраны: хабарлама мен құрал тақырыбындағы жазулар қысылмасын */
 @media(max-width:600px){.toast{width:max-content}.toast button{flex:none}.w .cfgb{font-size:0;gap:0;padding:0 8px}}
+/* Тіл қойылғанша бет көрінбейді: басқа тілдегі жазу жылт етпейді (3 секундтан соң бәрібір ашылады) */
+html:not(.rdy) body{visibility:hidden;animation:rdy 0s 3s forwards}@keyframes rdy{to{visibility:visible}}
